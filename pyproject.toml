@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghost-messenger"
+description = "Messagerie chiffrée de bout en bout dont le serveur ne lit rien"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = ["cryptography>=42"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+ghost = "ghost.client:main"
+ghost-server = "ghost.server:main"
+
+[tool.setuptools]
+packages = ["ghost"]
+
+[tool.setuptools.dynamic]
+version = { attr = "ghost.__version__" }
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
