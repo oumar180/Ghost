@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/oumar180/Ghost/actions/workflows/ci.yml/badge.svg)](https://github.com/oumar180/Ghost/actions/workflows/ci.yml)
 
-Ghost est une messagerie multi-utilisateurs chiffrée de bout en bout, en ligne de commande. Le serveur relaie les messages sans pouvoir les lire : tout le chiffrement se fait côté client.
+Ghost is a multi-user, end-to-end encrypted messenger for the command line. The server relays messages without being able to read them: all encryption happens on the client side.
 
-> Projet d'apprentissage. Le protocole n'a pas été audité : n'utilisez pas Ghost pour protéger des échanges sensibles.
+> Learning project. The protocol has not been audited: do not use Ghost to protect sensitive conversations.
 
-## Essayer
+## Try it
 
-Python 3.11 ou plus récent est nécessaire.
+Python 3.11 or later is required.
 
 ```bash
 git clone https://github.com/oumar180/Ghost.git
@@ -16,7 +16,7 @@ cd Ghost
 pip install -e .
 ```
 
-Ouvrez trois terminaux :
+Open three terminals:
 
 ```bash
 ghost-server
@@ -24,57 +24,57 @@ ghost alice
 ghost bob
 ```
 
-Écrivez un message et il part vers toutes les personnes connectées. `/msg bob salut` n'écrit qu'à bob, `/qui` affiche les empreintes, `/aide` liste le reste.
+Type a message and it goes to everyone online. `/msg bob hello` writes to bob only, `/qui` ("who") shows the fingerprints, `/aide` ("help") lists the rest. The interface is in French.
 
-## Fonctionnement
+## How it works
 
 ```mermaid
 sequenceDiagram
     participant A as Alice
-    participant S as Serveur
+    participant S as Server
     participant B as Bob
-    S->>A: défi aléatoire
-    A->>S: identité, clé éphémère, signatures
-    S->>A: clés publiques de Bob
-    S->>B: clés publiques d'Alice
-    Note over A,B: chacun vérifie les signatures et calcule la clé de session
-    A->>S: message chiffré pour Bob
-    S->>B: même paquet, illisible pour le serveur
+    S->>A: random challenge
+    A->>S: identity, ephemeral key, signatures
+    S->>A: Bob's public keys
+    S->>B: Alice's public keys
+    Note over A,B: each side checks the signatures and derives the session key
+    A->>S: message encrypted for Bob
+    S->>B: same packet, unreadable by the server
 ```
 
-| Besoin | Choix |
+| Need | Choice |
 |---|---|
-| Identité | Ed25519, clé stockée chiffrée (scrypt et ChaCha20-Poly1305) |
-| Échange de clés | X25519, nouvelle clé à chaque connexion, signée par l'identité |
-| Dérivation | HKDF-SHA256, une clé par sens, liée aux noms et aux clés des deux côtés |
-| Messages | ChaCha20-Poly1305, compteur contre le rejeu, taille arrondie à 256 octets |
-| Groupe | chaque message est chiffré séparément pour chaque destinataire |
+| Identity | Ed25519, key stored encrypted (scrypt and ChaCha20-Poly1305) |
+| Key exchange | X25519, new key for each connection, signed by the identity |
+| Derivation | HKDF-SHA256, one key per direction, bound to the names and keys of both sides |
+| Messages | ChaCha20-Poly1305, counter against replay, size rounded up to 256 bytes |
+| Group | each message is encrypted separately for each recipient |
 
-## Ce que Ghost protège, et ce qu'il ne protège pas
+## What Ghost protects, and what it does not
 
-**Protégé**
-- Le serveur, ou quelqu'un qui écoute le réseau, ne peut pas lire les messages.
-- Un message modifié, rejoué ou renvoyé à son auteur est rejeté.
-- Voler une clé d'identité ne permet pas de déchiffrer d'anciens échanges : les clés éphémères ne sont jamais écrites sur le disque.
-- Si l'identité d'un contact change, Ghost le bloque et prévient.
+**Protected**
+- The server, or anyone listening on the network, cannot read the messages.
+- A message that was altered, replayed or sent back to its author is rejected.
+- Stealing an identity key does not decrypt past conversations: ephemeral keys are never written to disk.
+- If a contact's identity changes, Ghost blocks it and warns you.
 
-**Non protégé**
-- Le serveur sait qui parle à qui, quand, et la taille approximative des messages.
-- À la première rencontre, un serveur malveillant peut présenter une fausse identité. Comparez les empreintes (`/moi` et `/qui`) par un autre moyen.
-- Le serveur peut bloquer ou retarder des messages.
-- Au sein d'une même connexion, la clé ne change pas. La mémoire d'un appareil compromis expose donc la session en cours.
-- Les messages ne sont pas conservés : les deux personnes doivent être en ligne.
+**Not protected**
+- The server knows who talks to whom, when, and the approximate size of the messages.
+- On first contact, a malicious server can present a false identity. Compare fingerprints (`/moi` for yours, `/qui` for the others) through another channel.
+- The server can block or delay messages.
+- The key does not change within a connection, so the memory of a compromised device exposes the current session.
+- Messages are not stored: both people must be online.
 
-## Utiliser Ghost sur un réseau
+## Using Ghost on a network
 
-Par défaut, le serveur n'écoute que sur votre machine. Pour l'ouvrir, activez TLS :
+By default the server only listens on your own machine. To open it, enable TLS:
 
 ```bash
 ghost-server --host 0.0.0.0 --cert cert.pem --key key.pem
 ghost alice --host chat.example.org --tls
 ```
 
-## Développement
+## Development
 
 ```bash
 pip install -e ".[dev]"
@@ -82,4 +82,4 @@ ruff check .
 pytest
 ```
 
-Les tests couvrent notamment un serveur malveillant qui remplace les clés, le rejeu, la falsification et l'usurpation de nom.
+The tests cover, among other things, a malicious server that swaps keys, replay, tampering and name impersonation.
